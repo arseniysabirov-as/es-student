@@ -1,0 +1,40 @@
+задание: 4.2.2
+проект: 421-bme
+устройство: 2e8a:000a
+серийный номер: 5054316520DB8A1C
+порт: COM7
+начало: 2026-12-04T09:33:23
+   0.000 --> bme_init 0x76
+   0.001 <-- bme_init 0x76
+   0.006 <-- BME280_OK
+   0.006 --> write_reg 0xE0 0xB6
+   0.007 <-- write_reg 0xE0 0xB6
+   0.008 <-- BME280_OK
+   0.008 --> read_regs 0xF3 1
+   0.009 <-- read_regs 0xF3 1
+   0.010 <-- BME280_OK 0x00
+   0.010 --> write_reg 0xF2 0x01
+   0.011 <-- write_reg 0xF2 0x01
+   0.012 <-- BME280_OK
+   0.012 --> write_reg 0xF4 0x25
+   0.013 <-- write_reg 0xF4 0x25
+   0.018 <-- BME280_OK
+   0.039 --> read_regs 0xF4 1
+   0.040 <-- read_regs 0xF4 1
+   0.041 <-- BME280_OK 0x24
+   0.041 --> read_regs 0xF7 8
+   0.042 <-- read_regs 0xF7 8
+   0.044 <-- BME280_OK 0x54 0x72 0x00 0x84 0x04 0x00 0x5D 0x8E
+   0.044 --> read_regs 0xF7 8
+   0.045 <-- read_regs 0xF7 8
+   0.047 <-- BME280_OK 0x54 0x72 0x00 0x84 0x04 0x00 0x5D 0x8E
+   0.048 --> bme_raw
+   0.048 <-- bme_raw
+   0.049 <-- BME280_BAD_ARGUMENT
+   0.049 --> bme_init 0x76
+   0.050 <-- bme_init 0x76
+   0.054 <-- BME280_OK
+   0.054 --> bme_raw
+   0.055 <-- bme_raw
+   0.065 <-- BME280_OK 540720 345888 23993
+   0.066 Проверка 4.2.2 пройдена

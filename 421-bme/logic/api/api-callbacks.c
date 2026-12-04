@@ -5,6 +5,7 @@
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
+#include <inttypes.h>
 
 // --- Разбор hex ---
 static int hex_digit(char c)
@@ -58,8 +59,9 @@ static platform_bme_bus_t bus = {.address = 0x76};
 static bme280_t sensor = {
     .interface = &bus,
     .read = platform_bme_read,
+    .write = platform_bme_write, 
+    .time_us = platform_time_us,
     .log = platform_bme_log,
-    // write и time_us пока не нужны для этого задания, но можно задать заглушки
 };
 
 // --- Обработчики команд ---
@@ -115,6 +117,37 @@ static void read_regs(const command_t *command)
     puts("");
 }
 
+// --- Обработчик write_reg ---
+static void write_reg(const command_t *command)
+{
+    uint8_t reg, value;
+    if (command->argc != 2 || !read_byte(command->argv[0], &reg) || !read_byte(command->argv[1], &value)) {
+        printf("%s\n", status_name(BME280_BAD_ARGUMENT));
+        return;
+    }
+    bme280_status_t status = bme280_write_reg(&sensor, reg, value);
+    printf("%s\n", status_name(status));
+}
+
+// --- Обработчик bme_raw ---
+static void bme_raw(const command_t *command)
+{
+    if (command->argc != 0) {
+        printf("%s\n", status_name(BME280_BAD_ARGUMENT));
+        return;
+    }
+    
+    bme280_raw_t raw;
+    bme280_status_t status = bme280_measure_raw(&sensor, &raw);
+    
+    if (status == BME280_OK) {
+        // T, P, H
+        printf("BME280_OK %" PRIu32 " %" PRIu32 " %u\n", raw.temperature, raw.pressure, raw.humidity);
+    } else {
+        printf("%s\n", status_name(status));
+    }
+}
+
 extern const api_command_t api_commands[];
 extern const uint32_t api_command_count;
 
@@ -123,6 +156,8 @@ const api_command_t api_commands[] = {
     {"bme_init", "[address]", bme_init},
     {"bme_id", "check chip ID", bme_id},
     {"read_regs", "<register> <count>", read_regs},
+    {"write_reg", "<register> <value>", write_reg},
+    {"bme_raw", "raw T, P and H", bme_raw}, 
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
