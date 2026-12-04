@@ -15,6 +15,8 @@ static int hex_digit(char c)
     return -1;
 }
 
+
+
 static bool read_byte(const char *text, uint8_t *byte)
 {
     if (strlen(text) != 4 || text[0] != '0' || (text[1] != 'x' && text[1] != 'X')) {
@@ -148,6 +150,33 @@ static void bme_raw(const command_t *command)
     }
 }
 
+static void print_sample(bme280_status_t status, const bme280_sample_t *sample)
+{
+    printf("%s", status_name(status));
+    if (status == BME280_OK) {
+        int32_t t = sample->temperature_centi_c;
+        uint32_t magnitude = (uint32_t)(t < 0 ? -(int64_t)t : t);
+        uint32_t h = sample->humidity_milli_pct;
+
+        printf(" %s%" PRIu32 ".%02" PRIu32 " °C, %" PRIu32
+               " Pa, %" PRIu32 ".%03" PRIu32 " %%RH",
+               t < 0 ? "-" : "", magnitude / 100, magnitude % 100,
+               sample->pressure_pa, h / 1000, h % 1000);
+    }
+    puts("");
+}
+
+static void measure(const command_t *command)
+{
+    if (command->argc != 0) {
+        printf("%s\n", status_name(BME280_BAD_ARGUMENT));
+        return;
+    }
+    bme280_sample_t sample;
+    bme280_status_t status = bme280_measure(&sensor, &sample);
+    print_sample(status, &sample);
+}
+
 extern const api_command_t api_commands[];
 extern const uint32_t api_command_count;
 
@@ -158,6 +187,7 @@ const api_command_t api_commands[] = {
     {"read_regs", "<register> <count>", read_regs},
     {"write_reg", "<register> <value>", write_reg},
     {"bme_raw", "raw T, P and H", bme_raw}, 
+    {"measure", "T, P and H", measure},
 };
 
 const uint32_t api_command_count = sizeof(api_commands) / sizeof(api_commands[0]);
