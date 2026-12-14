@@ -1,130 +1,83 @@
 #include "stdio-text-protocol/stdio-text-protocol.h"
-#include <stdio.h>
-#include "pico/stdlib.h"
 
-static char    line[STDIO_TEXT_PROTOCOL_LINE_SIZE];
-static uint32_t line_length = 0;
-static bool     line_overflow = false;
+#include <stdio.h>
+#include <string.h>
+
 static command_t command;
+static char work_buffer[STDIO_TEXT_PROTOCOL_MAX_LINE + 1];
 
 void stdio_text_protocol_init(void)
 {
-    line_length = 0;
-    line_overflow = false;
+    memset(&command, 0, sizeof command);
+    memset(work_buffer, 0, sizeof work_buffer);
 }
 
-// Делит строку на слова на месте: пробелы заменяет на '\0',
-// в name и argv кладёт указатели на начала слов.
-static void split_line(void)
+static const command_t *parse_line(char *line)
 {
-    command.name = NULL;
-    command.argc = 0;
-    command.truncated = line_overflow;
+    memset(&command, 0, sizeof command);
 
     char *p = line;
+    while (*p == ' ') p++;
 
-    // пропускаем ведущие пробелы
-    while (*p == ' ')
-    {
-        p++;
+    if (*p == '\0') {
+        return NULL;
     }
 
-    if (*p == '\0')
-    {
-        return;   // строка из одних пробелов — не команда
-    }
-
+    /* Имя команды */
     command.name = p;
-    bool in_word = true;
+    while (*p != '\0' && *p != ' ') p++;
+    if (*p == ' ') { *p++ = '\0'; while (*p == ' ') p++; }
 
-    while (*p != '\0')
-    {
-        if (*p == ' ')
-        {
-            *p = '\0';
-            in_word = false;
-        }
-        else if (!in_word)
-        {
-            in_word = true;
-            if (command.argc < STDIO_TEXT_PROTOCOL_MAX_ARGS)
-            {
-                command.argv[command.argc] = p;
-                command.argc++;
-            }
-            else
-            {
-                command.truncated = true;
-            }
-        }
-        p++;
+    /* До 4 аргументов */
+    while (*p != '\0' && command.argc < STDIO_TEXT_PROTOCOL_MAX_ARGS) {
+        command.argv[command.argc++] = p;
+        while (*p != '\0' && *p != ' ') p++;
+        if (*p == ' ') { *p++ = '\0'; while (*p == ' ') p++; }
     }
+
+    /* Остаток строки после 4-го аргумента — в tail */
+    if (*p != '\0') {
+        command.tail = p;
+    }
+
+    return &command;
+}
+
+const command_t *stdio_text_protocol_handle_with_tail(void)
+{
+    size_t len = 0;
+    bool overflow = false;
+    int ch;
+
+    while (1) {
+        ch = getchar();
+        if (ch == EOF) {
+            return NULL;
+        }
+        if (ch == '\n' || ch == '\r') {
+            if (len == 0 && !overflow) {
+                continue;
+            }
+            break;
+        }
+        if (len < STDIO_TEXT_PROTOCOL_MAX_LINE) {
+            work_buffer[len++] = (char)ch;
+        } else {
+            overflow = true;
+        }
+    }
+    work_buffer[len] = '\0';
+
+    const command_t *result = parse_line(work_buffer);
+    if (result == NULL) {
+        return NULL;
+    }
+
+    command.truncated = overflow;
+    return result;
 }
 
 const command_t *stdio_text_protocol_handle(void)
 {
-    int symbol = getchar_timeout_us(0);
-
-    if (symbol == PICO_ERROR_TIMEOUT)
-    {
-        return NULL;
-    }
-
-    // ─── конец строки ──────────────────────────────────────
-    if (symbol == '\r' || symbol == '\n')
-    {
-        putchar('\r');
-        putchar('\n');
-
-        if (line_length == 0)
-        {
-            line_overflow = false;
-            return NULL;      // пустой кадр — не команда
-        }
-
-        line[line_length] = '\0';
-        split_line();
-
-        line_length = 0;
-        line_overflow = false;
-
-        if (command.name == NULL)
-        {
-            return NULL;      // только пробелы — не команда
-        }
-
-        return &command;
-    }
-
-    // ─── Backspace ─────────────────────────────────────────
-    if (symbol == 0x08 || symbol == 0x7f)
-    {
-        if (line_length > 0)
-        {
-            line_length--;
-            line_overflow = false;
-            putchar(0x08);
-            putchar(' ');
-            putchar(0x08);
-        }
-        return NULL;
-    }
-
-    // ─── печатный символ ───────────────────────────────────
-    if (symbol >= 0x20 && symbol <= 0x7e)
-    {
-        if (line_length + 1 < STDIO_TEXT_PROTOCOL_LINE_SIZE)
-        {
-            line[line_length] = (char)symbol;
-            line_length++;
-            putchar(symbol);
-        }
-        else
-        {
-            line_overflow = true;
-        }
-        return NULL;
-    }
-
-    return NULL;
+    return stdio_text_protocol_handle_with_tail();
 }

@@ -1,0 +1,12 @@
+задание: 4.3.1
+проект: 431-display
+устройство: 2e8a:000a
+серийный номер: 5054316520DB8A1C
+порт: COM7
+начало: 2026-12-14T15:20:09
+   0.000 --> version
+   0.001 <-- OK 431-display
+   0.001 --> no_such_command
+   0.003 <-- error: unknown command 'no_such_command', try help
+   0.003 --> disp_test_bus
+   0.004 <-- ERR_DISPLAY
