@@ -4,6 +4,7 @@
 
 #include "middleware/middleware.h"
 #include "display/display.h"
+#include "display/display-geometry.h"
 
 #include <stdio.h>
 
@@ -119,6 +120,110 @@ static void screen_command(const command_t *command)
     puts("OK");
 }
 
+static void pixel_command(const command_t *command)
+{
+    uint16_t x, y;
+    display_mif_color_t rgb;
+
+    if (!api_parse_pixel(command, &x, &y, &rgb))
+    {
+        puts("ERR_ARGS");
+        return;
+    }
+
+    if (display == NULL)
+    {
+        puts("ERR_DISPLAY");
+        return;
+    }
+
+    if (!display_pixel(display, x, y, rgb))
+    {
+        puts("ERR_DISPLAY");
+        return;
+    }
+
+    puts("OK");
+}
+
+static void line_command(const command_t *command)
+{
+    uint16_t x, y, x1, y1;
+    display_mif_color_t rgb;
+
+    if (!api_parse_shape(command, &x, &y, &x1, &y1, &rgb))
+    {
+        puts("ERR_ARGS");
+        return;
+    }
+
+    if (display == NULL)
+    {
+        puts("ERR_DISPLAY");
+        return;
+    }
+
+    if (!display_line(display, x, y, x1, y1, rgb))
+    {
+        puts("ERR_DISPLAY");
+        return;
+    }
+
+    puts("OK");
+}
+
+static void fill_command(const command_t *command)
+{
+    uint16_t x, y, width, height;
+    display_mif_color_t rgb;
+
+    if (!api_parse_shape(command, &x, &y, &width, &height, &rgb))
+    {
+        puts("ERR_ARGS");
+        return;
+    }
+
+    if (display == NULL)
+    {
+        puts("ERR_DISPLAY");
+        return;
+    }
+
+    if (!display_frect(display, x, y, width, height, rgb))
+    {
+        puts("ERR_DISPLAY");
+        return;
+    }
+
+    puts("OK");
+}
+
+static void rect_command(const command_t *command)
+{
+    uint16_t x, y, width, height;
+    display_mif_color_t rgb;
+
+    if (!api_parse_shape(command, &x, &y, &width, &height, &rgb))
+    {
+        puts("ERR_ARGS");
+        return;
+    }
+
+    if (display == NULL)
+    {
+        puts("ERR_DISPLAY");
+        return;
+    }
+
+    if (!display_rect(display, x, y, width, height, rgb))
+    {
+        puts("ERR_DISPLAY");
+        return;
+    }
+
+    puts("OK");
+}
+
 static void backlight_command(const command_t *command)
 {
     bool enabled;
@@ -140,6 +245,10 @@ const api_command_t api_commands[] = {
     {"disp_size", "show screen size", size_command},
     {"disp_backlight", "<0|1>", backlight_command},
     {"disp_screen", "<color>", screen_command},
+    {"disp_px", "<x> <y> <color>", pixel_command},
+    {"disp_line", "<x0> <y0> <x1> <y1> <color>", line_command},
+    {"disp_rect", "<x> <y> <w> <h> <color>", rect_command},
+    {"disp_frect", "<x> <y> <w> <h> <color>", fill_command},
 };
 
 const uint32_t api_command_count = sizeof api_commands / sizeof api_commands[0];
