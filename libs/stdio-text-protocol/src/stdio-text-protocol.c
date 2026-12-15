@@ -19,16 +19,12 @@ static const char *read_line(size_t capacity, bool *truncated)
     int symbol = getchar_timeout_us(0);
 
     if (symbol == PICO_ERROR_TIMEOUT)
-    {
         return NULL;
-    }
 
     if (symbol == '\r' || symbol == '\n')
     {
         if (line_length == 0 && !line_overflow)
-        {
             return NULL;
-        }
 
         printf("\n");
         line[line_length] = '\0';
@@ -41,9 +37,7 @@ static const char *read_line(size_t capacity, bool *truncated)
     if (symbol == 0x08 || symbol == 0x7f)
     {
         if (line_overflow && capacity == STDIO_TEXT_PROTOCOL_QUOTED_LINE_SIZE)
-        {
             return NULL;
-        }
         if (line_length > 0)
         {
             line_length--;
@@ -54,9 +48,7 @@ static const char *read_line(size_t capacity, bool *truncated)
     }
 
     if (symbol < 0x20 || symbol > 0x7e)
-    {
         return NULL;
-    }
 
     if (line_length < capacity - 1)
     {
@@ -136,17 +128,13 @@ static bool read_quoted_word(char **read, char **write)
         {
             ++*read;
             if (**read != '\\' && **read != '"')
-            {
                 return false;
-            }
         }
         *(*write)++ = *(*read)++;
     }
 
     if (**read != '"')
-    {
         return false;
-    }
     ++*read;
     return **read == ' ' || **read == '\0';
 }
@@ -156,22 +144,16 @@ const command_t *stdio_text_protocol_handle_quoted(bool *invalid_quotes)
     bool overflow;
     *invalid_quotes = false;
     if (read_line(sizeof line, &overflow) == NULL)
-    {
         return NULL;
-    }
 
     command = (command_t){.truncated = overflow};
     if (overflow)
-    {
         return &command;
-    }
 
     char *read = line;
     char *write = line;
     while (*read == ' ')
-    {
         ++read;
-    }
 
     while (*read != '\0')
     {
@@ -212,9 +194,7 @@ const command_t *stdio_text_protocol_handle_quoted(bool *invalid_quotes)
         }
 
         while (*read == ' ')
-        {
             ++read;
-        }
         *write++ = '\0';
     }
     return command.name == NULL ? NULL : &command;

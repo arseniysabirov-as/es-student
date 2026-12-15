@@ -22,9 +22,6 @@ typedef struct
 void stdio_text_protocol_init(void);
 
 const command_t *stdio_text_protocol_handle(void);
-
 const command_t *stdio_text_protocol_handle_with_tail(void);
-
 const command_t *stdio_text_protocol_handle_quoted(bool *invalid_quotes);
-
 const char *stdio_text_protocol_handle_line(bool *truncated);
