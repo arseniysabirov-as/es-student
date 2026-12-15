@@ -3,10 +3,32 @@
 устройство: 2e8a:000a
 серийный номер: 5054316520DB8A1C
 порт: COM7
-начало: 2026-12-14T15:20:09
+начало: 2026-12-15T13:34:42
    0.000 --> version
+   0.001 <-- version
    0.001 <-- OK 431-display
    0.001 --> no_such_command
+   0.002 <-- no_such_command
    0.003 <-- error: unknown command 'no_such_command', try help
    0.003 --> disp_test_bus
-   0.004 <-- ERR_DISPLAY
+   0.004 <-- disp_test_bus
+   0.005 <-- OK MADCTL 0x48 0xA8 RESTORED
+   0.005 --> disp_test_bus 1
+   0.006 <-- disp_test_bus 1
+   0.006 <-- ERR_ARGS
+   0.006 --> disp_id
+   0.007 <-- disp_id
+   0.007 <-- OK ID 0x9341
+   0.007 --> disp_id 1
+   0.008 <-- disp_id 1
+   0.008 <-- ERR_ARGS
+   0.008 --> disp_backlight 0
+   0.009 <-- disp_backlight 0
+   0.009 <-- OK
+   0.009 --> disp_backlight 1
+   0.010 <-- disp_backlight 1
+   0.010 <-- OK
+   0.010 --> disp_backlight 2
+   0.011 <-- disp_backlight 2
+   0.012 <-- ERR_ARGS
+Проверка 4.3.1 прошла
